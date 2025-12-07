@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Rasmalai's Birthday Surprise 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Dancing Script', cursive;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+        }
+
+        /* Floating animations */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Screen states */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5;
+            padding: 20px;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* Screen 1 - Welcome */
+        .welcome h1 {
+            font-size: clamp(2.5rem, 10vw, 5rem);
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, #ff6b9d, #c44569, #ff9a9e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px rgba(255, 107, 157, 0.5);
+            font-weight: 700;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px #ff6b9d); }
+            to { filter: drop-shadow(0 0 20px #c44569); }
+        }
+
+        .btn {
+            padding: clamp(1.2rem, 5vw, 1.8rem) clamp(2.5rem, 10vw, 4rem);
+            font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+            background: linear-gradient(45deg, #ff9a8b, #ff6b9d, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            font-family: inherit;
+            touch-action: manipulation;
+            min-height: 70px;
+            font-weight: 600;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn:hover:not(:active) { transform: translateY(-5px); box-shadow: 0 25px 50px rgba(255, 107, 157, 0.6); }
+
+        /* FIXED VIDEO CAKE - NO CROPPING */
+        .cake-container {
+            margin: 2rem 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        #cakeVideo {
+            width: 100%;
+            height: auto;
+            max-width: clamp(320px, 65vw, 500px);
+            max-height: clamp(240px, 50vw, 400px);
+            border-radius: 35px;
+            box-shadow: 
+                0 30px 70px rgba(0,0,0,0.5),
+                0 15px 40px rgba(255,255,255,0.3) inset,
+                0 5px 20px rgba(0,0,0,0.3);
+            object-fit: contain; /* FIXED - No cropping! */
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        /* MUSIC CONTROL BUTTON */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff9a8b, #ff6b9d);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover { transform: scale(1.1); }
+        .music-btn.playing { background: linear-gradient(45deg, #4ecdc4, #44a08d); }
+
+        /* FULL SCREEN TILTED LETTER */
+        .letter-container {
+            width: 95%;
+            height: 85%;
+            position: relative;
+            margin: 2rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                #fff8e7 0%, 
+                #fffae6 30%, 
+                #fff5e1 70%, 
+                #fff8e7 100%);
+            transform: rotate(-1.5deg);
+            box-shadow: 
+                0 25px 60px rgba(0,0,0,0.25),
+                inset 0 2px 8px rgba(255,255,255,0.8),
+                inset 0 -2px 8px rgba(255,240,200,0.6);
+            border-radius: 20px;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid #ffecd2;
+            font-family: 'Dancing Script', cursive;
+            font-weight: 500;
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 60px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 20%, #ffdbac 0%, transparent 50%);
+            border-radius: 50% 20% 50% 30%;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.6);
+        }
+
+        .letter-content {
+            font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+            line-height: 1.8;
+            color: #6b4423;
+            text-align: left;
+            height: 100%;
+            font-weight: 500;
+        }
+
+        .letter-content h2 {
+            font-size: clamp(2.2rem, 7vw, 3rem);
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #ff6b9d, #c44569, #ff9a9e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .letter-content p {
+            margin-bottom: 1.2rem;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .signature {
+            margin-top: 3rem;
+            font-size: clamp(1.4rem, 5vw, 1.8rem);
+            color: #ff6b9d;
+            font-weight: 700;
+            text-align: right;
+            padding-top: 2.5rem;
+            border-top: 4px dashed #ff9a9e;
+            position: relative;
+        }
+
+        /* Scrollbar */
+        .letter::-webkit-scrollbar { width: 8px; }
+        .letter::-webkit-scrollbar-track { background: rgba(255,248,231,0.8); border-radius: 10px; }
+        .letter::-webkit-scrollbar-thumb { background: linear-gradient(#ff9a9e, #ff6b9d); border-radius: 10px; }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .screen { padding: 15px; }
+            .letter { padding: 25px; transform: rotate(-1deg); }
+            .music-btn { top: 15px; right: 15px; width: 45px; height: 45px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- MUSIC PLAYER (Hidden) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- MUSIC CONTROL BUTTON -->
+    <button class="music-btn" id="musicToggle" title="Toggle Music">🎵</button>
+
+    <!-- Floating Hearts -->
+    <div class="floating-hearts" id="hearts"></div>
+
+    <!-- Screen 1: Welcome -->
+    <div class="screen active welcome" id="screen1">
+        <h1>🎉 Oh wow... it's Rasmalai's Birthday! 🎉</h1>
+        <button class="btn" id="startBtn">Click below to proceed 💌</button>
+    </div>
+
+    <!-- Screen 2: PERFECT VIDEO CAKE (FIXED SIZE) -->
+    <div class="screen" id="screen2">
+        <h1 style="font-size: clamp(3rem, 10vw, 4.5rem);">🥳 Let's Celebrate!</h1>
+        <div class="cake-container">
+            <video 
+                id="cakeVideo"
+                src="video.mp4"
+                autoplay 
+                muted 
+                loop
+                playsinline
+                preload="auto">
+            </video>
+        </div>
+        <h2 style="font-size: clamp(1.8rem, 6.5vw, 2.5rem); margin: 2rem 0;">
+            Blow the candles and make a wish 🎂✨
+        </h2>
+        <button class="btn" id="messageBtn">💌 Read special message</button>
+    </div>
+
+    <!-- Screen 3: FULL SCREEN LETTER -->
+    <div class="screen" id="screen3">
+        <h1 style="font-size: clamp(2.2rem, 8vw, 3.5rem);">💌 Special Message for You 💌</h1>
+        <div class="letter-container">
+            <div class="letter" id="letter">
+                <div class="letter-content">
+                    <h2>💖 Happy Birthday Samu 💖</h2>
+                    <p>Happy Birthday to the most special person of my life,</p>
+                    <p>Happy Birthday to the reason behind my smile 😊,</p>
+                    <p>Happy Birthday to the reason for my motivation 💪,</p>
+                    <p>Happy Birthday to the reason I try work hard every day 🌟,</p>
+                    <p>Happy Birthday to the person who is wonderful chef, amazing personality, cute smile, beautiful eyes, pretty hair and much more.</p>
+                    <p>Happy Birthday to the cutest, hottest, prettiest, strongest, amazing girl. <strong><em>swarg se utri huyi kokil kanthi apsara</em></strong> 😍✨</p>
+
+                    <p>I would like to thank God — first for creating a date like <strong>10th December 2000</strong>, then for sending you into this world, and finally, for sending you into my life. 🙏❤️</p>
+                    <p>Also, two people we can't forget today… of course, your lovely parents 👨‍👩‍👧</p>
+
+                    <p>I don't even know where to start because, girl, you are truly special to me and I am way too nervous this time to do my favourite thing and its just because of you, your presence in my life.</p>
+                    <p>I have never felt this way before; you make me nervous even while writing this 😅.</p>
+                    <p>I've fallen for you way too hard, and honestly, I love that feeling. 💞</p>
+
+                    <p>Thank you for choosing me, for being with me, and for supporting me during tough times.</p>
+                    <p>Without you, none of what I've achieved (just offer letters I would say here because I have to achieve a lot and also gift you the position of CEO of Thermax someday) would have been possible. 🌈</p>
+                    <p>Also, I would like to thank you for changing my personality completely from a careless, emotionless person I have turned into somewhat I always wanted to be, you have actually brought real me out.</p>
+
+                    <p>But hey, it's your day today — so let's stop talking about me 😄</p>
+                    <p>Happy Birthday, girl! 🥳</p>
+                    <p>🎂 May all your wishes come true, and may you receive even more than you dream of.</p>
+                    <p>You deserve every bit of happiness in the world 🌍💫</p>
+
+                    <p>Now stop smiling at your screen — I want to see that smile in real when we meet 😘, sorry can't gift you anything or be there for your special day but hope so next year I will bring flowers at exactly 12 and burst firecrackers out there 😅.</p>
+                    <p><strong style="font-size: 1.6em; color: #ff6b9d;">I love you ❤️</strong></p>
+                    
+                    <div class="signature">
+                        💞 With love, your forever Dhaval ❤️
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn" id="restartBtn" style="margin-top: 1rem;">🎉 Replay Magic</button>
+    </div>
+
+    <script>
+        console.log('🎂 Birthday site + MUSIC + VIDEO loading...');
+
+        // Create floating hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = ['💖', '💕', '💗', '🌸', '✨', '⭐'][Math.floor(Math.random() * 6)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.animationDuration = (Math.random() * 3 + 6) + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // Screen transitions
+        function nextScreen(currentId, nextId) {
+            console.log('🔄 Switching:', currentId, '→', nextId);
+            
+            const currentScreen = document.getElementById(currentId);
+            const nextScreen = document.getElementById(nextId);
+            
+            if (!currentScreen || !nextScreen) {
+                console.error('❌ Screen missing:', currentId, nextId);
+                return;
+            }
+            
+            currentScreen.classList.remove('active');
+            nextScreen.classList.add('active');
+            
+            console.log('✅ Switched successfully!');
+            
+            if (nextId === 'screen2') {
+                playCakeVideo();
+                playMusic(); // Start music with cake screen
+            }
+        }
+
+        // VIDEO CAKE (FIXED - No cropping)
+        function playCakeVideo() {
+            const video = document.getElementById('cakeVideo');
+            console.log('🎥 Video cake loaded - blows out at exactly 10s!');
+            video.play().catch(e => {
+                console.log('🎥 Autoplay prevented, plays on interaction');
+            });
+        }
+
+        // MUSIC CONTROL
+        function playMusic() {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicToggle');
+            music.volume = 0.3;
+            music.play().then(() => {
+                btn.innerHTML = '🔇';
+                btn.classList.add('playing');
+                console.log('🎵 Music started!');
+            }).catch(e => {
+                console.log('🎵 Music blocked by browser');
+            });
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicToggle');
+            
+            if (music.paused) {
+                playMusic();
+            } else {
+                music.pause();
+                btn.innerHTML = '🎵';
+                btn.classList.remove('playing');
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ DOM + Music + Video loaded!');
+            
+            document.getElementById('startBtn').addEventListener('click', function() {
+                nextScreen('screen1', 'screen2');
+            });
+            
+            document.getElementById('messageBtn').addEventListener('click', function() {
+                nextScreen('screen2', 'screen3');
+            });
+            
+            document.getElementById('restartBtn').addEventListener('click', function() {
+                location.reload();
+            });
+            
+            document.getElementById('musicToggle').addEventListener('click', toggleMusic);
+            
+            createHearts();
+            console.log('🎉 READY! Files: video.mp4 + music.mp3');
+        });
+    </script>
+</body>
+</html>
